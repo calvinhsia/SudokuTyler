@@ -1,0 +1,66 @@
+@page "/sudoku"
+@using SudokuBlazorApp.Logic
+
+<h3>Sudoku Puzzle</h3>
+
+<button @onclick="GeneratePuzzle">Generate New Puzzle</button>
+
+@if (CurrentGrid != null)
+{
+    <table class="sudoku-grid">
+        @for (int r = 0; r < 9; r++)
+        {
+            <tr>
+                @for (int c = 0; c < 9; c++)
+                {
+                    <td>@(CurrentGrid.GetCell(r, c) == 0 ? "" : CurrentGrid.GetCell(r, c).ToString())</td>
+                }
+            </tr>
+        }
+    </table>
+}
+
+@code {
+    private Grid CurrentGrid;
+
+    protected override void OnInitialized()
+    {
+        GeneratePuzzle();
+    }
+
+    private void GeneratePuzzle()
+    {
+        CurrentGrid = Generator.GenerateSolvedGrid();
+        // Optionally, remove some cells for a playable puzzle
+        RemoveCells(CurrentGrid, 40); // Remove 40 cells for medium difficulty
+    }
+
+    private void RemoveCells(Grid grid, int count)
+    {
+        var rand = new Random();
+        int removed = 0;
+        while (removed < count)
+        {
+            int r = rand.Next(9);
+            int c = rand.Next(9);
+            if (grid.GetCell(r, c) != 0)
+            {
+                grid.SetCell(r, c, 0);
+                removed++;
+            }
+        }
+    }
+}
+
+<style>
+.sudoku-grid {
+    border-collapse: collapse;
+}
+.sudoku-grid td {
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    border: 1px solid #888;
+    font-size: 18px;
+}
+</style>
